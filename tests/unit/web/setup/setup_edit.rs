@@ -965,6 +965,18 @@ fn the_restart_is_asked_for_after_a_drain_that_gave_up_too() {
     assert_eq!(err, format!("codetrial: {DRAIN_OVERDUE}\n").into_bytes());
 }
 
+/// The Setup notice writes out the drain limit by hand.
+#[test]
+fn the_written_restart_limit_matches_the_code() {
+    let minutes = DRAIN_LIMIT.as_secs() / 60;
+    let words = format!("An interview still running {minutes} minutes after the save is ended");
+    let notice = include_str!("../../../../src/web/setup.rs");
+    assert!(
+        notice.contains(&words),
+        "src/web/setup.rs should say: {words}"
+    );
+}
+
 /// The launcher closes the server's stdin as soon as it reads the restart line,
 /// so the line waits for the save's response to have gone out, however idle the
 /// server already is.
