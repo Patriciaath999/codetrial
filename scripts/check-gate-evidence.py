@@ -80,6 +80,7 @@ RUST_FILES = frozenset(
 # fail that test either way.
 RUST_READ_FILES = frozenset(
     (
+        "docs/desktop.md",
         "docs/interview-contract-versions.md",
         "docs/interviewer-quality.md",
         "docs/recording-contract.md",

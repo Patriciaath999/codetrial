@@ -965,16 +965,42 @@ fn the_restart_is_asked_for_after_a_drain_that_gave_up_too() {
     assert_eq!(err, format!("codetrial: {DRAIN_OVERDUE}\n").into_bytes());
 }
 
-/// The Setup notice writes out the drain limit by hand.
+/// The Setup notice and `docs/desktop.md` write out the drain limit by hand,
+/// and the second the restart line too. This names what no longer matches the
+/// code.
 #[test]
-fn the_written_restart_limit_matches_the_code() {
-    let minutes = DRAIN_LIMIT.as_secs() / 60;
-    let words = format!("An interview still running {minutes} minutes after the save is ended");
+fn the_written_restart_limit_and_line_match_the_code() {
     let notice = include_str!("../../../../src/web/setup.rs");
-    assert!(
-        notice.contains(&words),
-        "src/web/setup.rs should say: {words}"
-    );
+    let desktop = include_str!("../../../../docs/desktop.md");
+    let minutes = DRAIN_LIMIT.as_secs() / 60;
+    let written = [
+        (
+            "src/web/setup.rs",
+            notice,
+            format!("An interview still running {minutes} minutes after the save is ended"),
+        ),
+        (
+            "docs/desktop.md",
+            desktop,
+            format!(
+                "for longer than {minutes} minutes, the longest interview any server allows plus ten:"
+            ),
+        ),
+        (
+            "docs/desktop.md",
+            desktop,
+            format!("prints `{RESTART_LINE}` once"),
+        ),
+    ];
+
+    // Compared with the line breaks taken out, since the docs wrap their lines.
+    let flat = |text: &str| text.split_whitespace().collect::<Vec<_>>().join(" ");
+    let missing: Vec<_> = written
+        .iter()
+        .filter(|(_, text, words)| !flat(text).contains(words.as_str()))
+        .map(|(file, _, words)| format!("{file} should say: {words}"))
+        .collect();
+    assert!(missing.is_empty(), "{missing:#?}");
 }
 
 /// The launcher closes the server's stdin as soon as it reads the restart line,
